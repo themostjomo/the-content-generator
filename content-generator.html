@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Universal Content Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;700;800&family=Poppins:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ui-accent:#dc2626;
+    --ui-ink:#12140f;
+    --ui-muted:#55584f;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html, body{overflow-x:hidden; width:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:#eef2ee;
+    color:var(--ui-ink);
+    display:flex;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  .panel{
+    width:420px;
+    flex-shrink:0;
+    background:#ffffff;
+    border-right:3px solid var(--ui-ink);
+    padding:24px;
+    overflow-y:auto;
+    max-height:100vh;
+    max-height:100dvh;
+  }
+  .stage{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    background:
+      linear-gradient(#e4e9e4 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, #e4e9e4 1px, transparent 1px) 0 0/24px 24px,
+      #f4f6f4;
+  }
+
+  @media (max-width: 760px){
+    body{ display:block; overflow-x:hidden; }
+    .panel{
+      width:100%; max-width:100%; max-height:none;
+      border-right:none; border-bottom:3px solid var(--ui-ink);
+      padding:18px 16px 20px;
+    }
+    .stage{ padding:20px 14px 40px; min-height:60vh; }
+    h1{font-size:15px;}
+    .btns{ position:sticky; bottom:0; background:#fff; padding-top:10px; margin-top:16px; }
+    .avatarRow{ flex-wrap:wrap; row-gap:8px; }
+    .avatarRow > div:nth-child(1){ order:1; }
+    .avatarRow > div:nth-child(2){ order:2; flex:1 1 auto; min-width:0; }
+    .avatarRow > div:nth-child(3){ order:3; flex:1 1 100%; }
+    .avatarRow > div:nth-child(3) button{ width:100%; }
+    .personRow{ flex-wrap:wrap; row-gap:8px; }
+    .personRow > .personThumb{ order:1; }
+    .personRow > input[type=file]{ order:2; flex:1 1 auto; min-width:0; }
+    .personRow > input.personName{ order:3; flex:1 1 100%; }
+    .mediaCard .cardTop{ flex-wrap:wrap; row-gap:8px; }
+    .mediaCard .cardTop > .personThumb{ order:1; }
+    .mediaCard .cardTop > input[type=file]{ order:2; flex:1 1 auto; min-width:0; }
+    .mediaCard .cardTop > input.personName{ order:3; flex:1 1 100%; }
+  }
+
+  h1{font-size:16px; margin:0 0 4px; letter-spacing:.02em;}
+  .sub{font-size:12px; color:var(--ui-muted); margin:0 0 18px; font-family:'Courier New',monospace;}
+  .section-title{
+    font-size:11px; font-family:'Courier New',monospace; text-transform:uppercase;
+    letter-spacing:.08em; color:#fff; background:var(--ui-ink); padding:6px 8px;
+    margin:22px 0 4px;
+  }
+  label{
+    display:block; font-size:11px; font-family:'Courier New',monospace;
+    text-transform:uppercase; letter-spacing:.06em; color:var(--ui-muted); margin:14px 0 6px;
+  }
+  select, input[type=text], input[type=number], textarea, input[type=color]{
+    width:100%; padding:10px 10px; border:2px solid var(--ui-ink);
+    font-family:inherit; font-size:16px; background:#fff; color:var(--ui-ink);
+    -webkit-appearance:none; appearance:none; border-radius:0;
+  }
+  input[type=color]{padding:4px; height:42px;}
+  .colorField{display:flex; gap:6px; align-items:stretch;}
+  .colorField input[type=color]{width:44px; flex-shrink:0; padding:3px;}
+  .colorField input.hex{
+    flex:1; min-width:0; font-family:'Courier New',monospace; font-size:14px;
+    text-transform:uppercase; letter-spacing:.03em;
+  }
+  .colorField input.hex.invalid{border-color:#dc2626;}
+  textarea{resize:vertical; min-height:64px; font-size:14px;}
+  .row{display:flex; gap:10px;}
+  .row > div{flex:1; min-width:0;}
+  .hint{font-size:10.5px; color:#8a8d84; margin-top:4px; font-family:'Courier New',monospace;}
+  .btns{margin-top:22px; display:flex; flex-direction:column; gap:8px;}
+  button{
+    border:2px solid var(--ui-ink); background:var(--ui-accent); color:#fff;
+    font-weight:700; font-size:15px; padding:14px 14px; cursor:pointer;
+    box-shadow:3px 3px 0 var(--ui-ink); -webkit-appearance:none; appearance:none;
+    border-radius:0; min-height:48px;
+  }
+  button.secondary{background:#fff; color:var(--ui-ink);}
+  button.small{
+    font-size:12px; padding:8px 10px; min-height:auto; box-shadow:2px 2px 0 var(--ui-ink);
+  }
+  button:active{box-shadow:1px 1px 0 var(--ui-ink); transform:translate(2px,2px);}
+  button:disabled{opacity:.5; cursor:default;}
+  #status{font-size:11px; font-family:'Courier New',monospace; color:var(--ui-muted); margin-top:8px; min-height:14px;}
+  canvas{ box-shadow:8px 8px 0 rgba(0,0,0,.15); max-width:100%; height:auto; background:#fff; }
+  details{margin-top:22px;}
+  summary{
+    font-size:11px; font-family:'Courier New',monospace; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--ui-muted); cursor:pointer; padding:6px 0;
+  }
+  #themeJson{font-family:'Courier New',monospace; font-size:11px; min-height:90px;}
+  input[type=range]{width:100%; min-height:28px;}
+  .checkRow input[type=checkbox]{margin-top:2px;}
+  .sizeRow{display:flex; align-items:center; gap:8px;}
+  .sizeRow span{font-size:11px; font-family:'Courier New',monospace; color:var(--ui-muted); width:42px; text-align:right; flex-shrink:0; white-space:nowrap;}
+  .avatarRow{display:flex; gap:10px; align-items:center;}
+  .avatarThumb{
+    width:42px;height:42px;border:2px solid var(--ui-ink);border-radius:50%;
+    background:#f2f3ef center/cover no-repeat;display:flex;align-items:center;justify-content:center;
+    font-size:9px;color:#9a9d94;overflow:hidden; flex-shrink:0;
+  }
+  .personRow{
+    display:flex; gap:8px; align-items:center; margin-bottom:10px;
+    padding-bottom:10px; border-bottom:1px dashed #ddd;
+  }
+  .personThumb{
+    width:38px;height:38px;border:2px solid var(--ui-ink);border-radius:8px;
+    background:#f2f3ef center/cover no-repeat; display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:#9a9d94; flex-shrink:0; overflow:hidden;
+  }
+  .personRow input[type=file]{padding:8px 6px; font-size:11px;}
+  .personRow input.personName{font-size:14px;}
+  .checkRow{display:flex; align-items:flex-start; gap:8px; margin:14px 0 6px;}
+  .checkRow input[type=checkbox]{width:18px; height:18px;}
+  .checkRow label{margin:0; font-size:11px;}
+
+  .mediaCard{ border:1px dashed #ddd; padding-bottom:10px; margin-bottom:12px; }
+  .mediaCard .cardTop{ display:flex; gap:8px; align-items:center; }
+  .mediaCard .cardTop input[type=file]{ flex:1; min-width:0; padding:8px 6px; font-size:11px; }
+  .mediaCard .cardTop input.personName{ font-size:14px; }
+  .mediaCard .sizeRow{ margin-top:6px; }
+  .mediaCard .sizeRow span{ width:46px; }
+  .mediaCard .removeBtn{ margin-top:8px; width:100%; min-height:38px; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>universal content generator</h1>
+  <p class="sub">// build branded PNG / JPEG / GIF post images for any project</p>
+
+  <label>Generator mode</label>
+  <select id="mode">
+    <option value="postcard">Post Card</option>
+    <option value="quote">Quote Maker</option>
+    <option value="meme">Meme Maker</option>
+    <option value="collab">Collab / Collaboration</option>
+  </select>
+
+  <div class="section-title">Brand / style</div>
+
+  <label>Theme preset</label>
+  <select id="themePreset">
+    <option value="neoBrutalist">Neo-brutalist (hard shadow, sharp)</option>
+    <option value="softMinimal">Soft minimal (rounded, blur shadow)</option>
+    <option value="darkMode">Dark mode</option>
+    <option value="editorial">Editorial (serif headline)</option>
+    <option value="custom">Custom (my current settings)</option>
+  </select>
+
+  <div class="row">
+    <div><label>Background</label>
+      <div class="colorField"><input type="color" id="bgColor"><input type="text" class="hex" id="bgColorHex" maxlength="7" placeholder="#RRGGBB"></div>
+    </div>
+    <div><label>Card surface</label>
+      <div class="colorField"><input type="color" id="surfaceColor"><input type="text" class="hex" id="surfaceColorHex" maxlength="7" placeholder="#RRGGBB"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div><label>Text (ink)</label>
+      <div class="colorField"><input type="color" id="inkColor"><input type="text" class="hex" id="inkColorHex" maxlength="7" placeholder="#RRGGBB"></div>
+    </div>
+    <div><label>Muted text</label>
+      <div class="colorField"><input type="color" id="mutedColor"><input type="text" class="hex" id="mutedColorHex" maxlength="7" placeholder="#RRGGBB"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div><label>Accent</label>
+      <div class="colorField"><input type="color" id="accent"><input type="text" class="hex" id="accentHex" maxlength="7" placeholder="#RRGGBB"></div>
+    </div>
+    <div><label>Border</label>
+      <div class="colorField"><input type="color" id="borderColor"><input type="text" class="hex" id="borderColorHex" maxlength="7" placeholder="#RRGGBB"></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Border weight</label>
+      <select id="borderWeight">
+        <option value="thin">Thin</option>
+        <option value="medium">Medium</option>
+        <option value="thick">Thick</option>
+      </select>
+    </div>
+    <div>
+      <label>Corners</label>
+      <select id="cornerStyle">
+        <option value="sharp">Sharp</option>
+        <option value="rounded">Rounded</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Shadow</label>
+      <select id="shadowStyle">
+        <option value="hard">Hard offset</option>
+        <option value="soft">Soft blur</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+    <div>
+      <label>Background pattern</label>
+      <select id="bgPattern">
+        <option value="grid">Grid</option>
+        <option value="dots">Dots</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+  </div>
+
+  <label>Shimmer intensity <span class="hint">(animated sweep, GIF/preview only)</span></label>
+  <select id="shimmerIntensity">
+    <option value="off">Off</option>
+    <option value="subtle">Subtle</option>
+    <option value="bold">Bold</option>
+  </select>
+
+  <div class="checkRow">
+    <input type="checkbox" id="showSurface" checked>
+    <label for="showSurface">Show card surface <span class="hint">(turn off to let content fill more of the frame — great for Meme Maker)</span></label>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Headline font</label>
+      <select id="headFont"></select>
+    </div>
+    <div>
+      <label>Body font</label>
+      <select id="bodyFont"></select>
+    </div>
+  </div>
+  <label>Label / mono font <span class="hint">(eyebrow, tag, footer)</span></label>
+  <select id="labelFont"></select>
+
+  <label>Text size</label>
+  <div class="sizeRow"><span>Head</span><input type="range" id="headSize" min="0.7" max="1.5" step="0.05" value="1"></div>
+  <div class="sizeRow"><span>Body</span><input type="range" id="bodySize" min="0.7" max="1.5" step="0.05" value="1"></div>
+  <div class="sizeRow"><span>Label</span><input type="range" id="labelSize" min="0.7" max="1.5" step="0.05" value="1"></div>
+
+  <details>
+    <summary>Save / load this theme as JSON</summary>
+    <label>Theme JSON</label>
+    <textarea id="themeJson" placeholder="Paste a theme JSON here to apply it"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <div><button class="secondary small" id="btnCopyTheme" type="button">Copy current theme</button></div>
+      <div><button class="secondary small" id="btnApplyTheme" type="button">Apply pasted theme</button></div>
+    </div>
+    <p class="hint">Copy this JSON to reuse the exact same look on your next project — paste it back in here any time.</p>
+  </details>
+
+  <div class="section-title">Content</div>
+
+  <!-- POST CARD FIELDS -->
+  <div data-mode="postcard">
+    <label>Post type</label>
+    <select id="preset">
+      <option value="announcement">Announcement / Update</option>
+      <option value="alpha">Tip / Alpha</option>
+      <option value="milestone">Milestone / Stat</option>
+      <option value="quote">Quote / Testimonial</option>
+      <option value="reminder">Reminder / Warning</option>
+    </select>
+
+    <label>Tag chip (4-6 chars)</label>
+    <input type="text" id="tag" maxlength="8">
+
+    <label>Eyebrow line</label>
+    <input type="text" id="eyebrow">
+
+    <label>Headline <span class="hint">(wrap a word in ** ** to highlight in accent color)</span></label>
+    <textarea id="headline"></textarea>
+
+    <div id="statRow" style="display:none;">
+      <div class="row">
+        <div><label>Stat number</label><input type="text" id="statNum"></div>
+        <div><label>Stat label</label><input type="text" id="statLabel"></div>
+      </div>
+    </div>
+
+    <label>Body text</label>
+    <textarea id="body"></textarea>
+  </div>
+
+  <!-- QUOTE MAKER FIELDS -->
+  <div data-mode="quote" style="display:none;">
+    <label>Quote text</label>
+    <textarea id="quoteText" style="min-height:100px;">Great things are never done by one person.</textarea>
+    <label>Attribution</label>
+    <input type="text" id="quoteAttribution" placeholder="— Name, Title">
+  </div>
+
+  <!-- MEME MAKER FIELDS -->
+  <div data-mode="meme" style="display:none;">
+    <label>Images <span class="hint">(each shown fully — nothing gets cropped)</span></label>
+    <div id="memeImages"></div>
+    <button type="button" class="secondary small" id="btnAddMemeImage" style="width:100%; margin-bottom:10px;">+ Add image</button>
+
+    <div class="row">
+      <div>
+        <label>Image border weight</label>
+        <select id="memeBorderWeight">
+          <option value="none">None</option>
+          <option value="thin">Thin</option>
+          <option value="medium">Medium</option>
+          <option value="thick" selected>Thick</option>
+        </select>
+      </div>
+      <div>
+        <label>Image corners</label>
+        <select id="memeCorner">
+          <option value="sharp">Sharp</option>
+          <option value="rounded" selected>Rounded</option>
+          <option value="circle">Circle</option>
+        </select>
+      </div>
+    </div>
+    <div class="checkRow">
+      <input type="checkbox" id="memeShimmer" checked>
+      <label for="memeShimmer">Colorful animated shimmer around images (GIF/preview)</label>
+    </div>
+
+    <label>Top caption</label>
+    <input type="text" id="memeTop" placeholder="TOP TEXT">
+    <label>Bottom caption</label>
+    <input type="text" id="memeBottom" placeholder="BOTTOM TEXT">
+
+    <div class="checkRow">
+      <input type="checkbox" id="memeClassicStyle" checked>
+      <label for="memeClassicStyle">Classic style (white text, black outline, Impact)</label>
+    </div>
+    <div class="row">
+      <div>
+        <label>Caption font</label>
+        <select id="memeCaptionFont"></select>
+      </div>
+      <div>
+        <label>Caption color</label>
+        <div class="colorField"><input type="color" id="memeCaptionColor" value="#ffffff"><input type="text" class="hex" id="memeCaptionColorHex" maxlength="7" placeholder="#RRGGBB"></div>
+      </div>
+    </div>
+    <label>Caption size</label>
+    <div class="sizeRow"><span id="memeCapSizeLabel">1.0×</span><input type="range" id="memeCaptionSize" min="0.5" max="2" step="0.05" value="1"></div>
+  </div>
+
+  <!-- COLLAB MAKER FIELDS -->
+  <div data-mode="collab" style="display:none;">
+    <label>Collab caption (optional)</label>
+    <input type="text" id="collabHeadline" placeholder="e.g. New collab dropping soon">
+
+    <div class="row">
+      <div>
+        <label>Number of people</label>
+        <input type="number" id="collabCount" min="1" max="8" value="2">
+      </div>
+      <div>
+        <label>Avatar shape</label>
+        <select id="collabShape">
+          <option value="circle">Circle</option>
+          <option value="square">Square</option>
+          <option value="rounded">Rounded square</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Layout</label>
+        <select id="collabLayout">
+          <option value="side">Side-by-side</option>
+          <option value="overlap">Overlapping stack</option>
+          <option value="venn">Venn overlap</option>
+        </select>
+      </div>
+      <div>
+        <label>Name position</label>
+        <select id="collabNamePos">
+          <option value="below">Below image</option>
+          <option value="above">Above image</option>
+        </select>
+      </div>
+    </div>
+    <label>Spacing between images <span class="hint">(left = overlapping, right = spread apart)</span></label>
+    <div class="sizeRow"><span id="collabSpacingLabel">50%</span><input type="range" id="collabSpacing" min="0" max="100" step="1" value="50"></div>
+    <div id="collabPersons"></div>
+  </div>
+
+  <label>Footer</label>
+  <input type="text" id="footer" value="@yourhandle · yoursite.com">
+
+  <div data-mode="postcard quote meme">
+    <label>Avatar (optional)</label>
+    <div class="avatarRow">
+      <div class="avatarThumb" id="avatarPreview">none</div>
+      <input type="file" id="avatarFile" accept="image/*" style="padding:8px 6px; font-size:12px;">
+      <button type="button" class="secondary small" id="btnRemoveAvatar">Remove</button>
+    </div>
+    <p class="hint">Shows as a pulsing profile circle near the footer.</p>
+  </div>
+
+
+  <label>Format</label>
+  <select id="ratio">
+    <option value="landscape">Landscape 1200×675</option>
+    <option value="square">Square 1080×1080</option>
+    <option value="portrait">Portrait 1080×1350</option>
+  </select>
+
+  <div class="btns">
+    <button class="secondary" id="btnPng">Download PNG</button>
+    <button class="secondary" id="btnJpg">Download JPEG</button>
+    <button id="btnGif">Download animated GIF</button>
+  </div>
+  <div id="status"></div>
+  <div class="hint" id="iosHint" style="display:none; margin-top:6px;">On iPhone: each button opens the image in a new tab — long-press it and tap "Save to Photos".</div>
+</div>
+
+<div class="stage">
+  <canvas id="canvas"></canvas>
+</div>
+
+<script>
+
+// gif.js 0.2.0 - https://github.com/jnordberg/gif.js
+(function(f){if(typeof exports==="object"&&typeof module!=="undefined"){module.exports=f()}else if(typeof define==="function"&&define.amd){define([],f)}else{var g;if(typeof window!=="undefined"){g=window}else if(typeof global!=="undefined"){g=global}else if(typeof self!=="undefined"){g=self}else{g=this}g.GIF=f()}})(function(){var define,module,exports;return function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s}({1:[function(require,module,exports){function EventEmitter(){this._events=this._events||{};this._maxListeners=this._maxListeners||undefined}module.exports=EventEmitter;EventEmitter.EventEmitter=EventEmitter;EventEmitter.prototype._events=undefined;EventEmitter.prototype._maxListeners=undefined;EventEmitter.defaultMaxListeners=10;EventEmitter.prototype.setMaxListeners=function(n){if(!isNumber(n)||n<0||isNaN(n))throw TypeError("n must be a positive number");this._maxListeners=n;return this};EventEmitter.prototype.emit=function(type){var er,handler,len,args,i,listeners;if(!this._events)this._events={};if(type==="error"){if(!this._events.error||isObject(this._events.error)&&!this._events.error.length){er=arguments[1];if(er instanceof Error){throw er}else{var err=new Error('Uncaught, unspecified "error" event. ('+er+")");err.context=er;throw err}}}handler=this._events[type];if(isUndefined(handler))return false;if(isFunction(handler)){switch(arguments.length){case 1:handler.call(this);break;case 2:handler.call(this,arguments[1]);break;case 3:handler.call(this,arguments[1],arguments[2]);break;default:args=Array.prototype.slice.call(arguments,1);handler.apply(this,args)}}else if(isObject(handler)){args=Array.prototype.slice.call(arguments,1);listeners=handler.slice();len=listeners.length;for(i=0;i<len;i++)listeners[i].apply(this,args)}return true};EventEmitter.prototype.addListener=function(type,listener){var m;if(!isFunction(listener))throw TypeError("listener must be a function");if(!this._events)this._events={};if(this._events.newListener)this.emit("newListener",type,isFunction(listener.listener)?listener.listener:listener);if(!this._events[type])this._events[type]=listener;else if(isObject(this._events[type]))this._events[type].push(listener);else this._events[type]=[this._events[type],listener];if(isObject(this._events[type])&&!this._events[type].warned){if(!isUndefined(this._maxListeners)){m=this._maxListeners}else{m=EventEmitter.defaultMaxListeners}if(m&&m>0&&this._events[type].length>m){this._events[type].warned=true;console.error("(node) warning: possible EventEmitter memory "+"leak detected. %d listeners added. "+"Use emitter.setMaxListeners() to increase limit.",this._events[type].length);if(typeof console.trace==="function"){console.trace()}}}return this};EventEmitter.prototype.on=EventEmitter.prototype.addListener;EventEmitter.prototype.once=function(type,listener){if(!isFunction(listener))throw TypeError("listener must be a function");var fired=false;function g(){this.removeListener(type,g);if(!fired){fired=true;listener.apply(this,arguments)}}g.listener=listener;this.on(type,g);return this};EventEmitter.prototype.removeListener=function(type,listener){var list,position,length,i;if(!isFunction(listener))throw TypeError("listener must be a function");if(!this._events||!this._events[type])return this;list=this._events[type];length=list.length;position=-1;if(list===listener||isFunction(list.listener)&&list.listener===listener){delete this._events[type];if(this._events.removeListener)this.emit("removeListener",type,listener)}else if(isObject(list)){for(i=length;i-- >0;){if(list[i]===listener||list[i].listener&&list[i].listener===listener){position=i;break}}if(position<0)return this;if(list.length===1){list.length=0;delete this._events[type]}else{list.splice(position,1)}if(this._events.removeListener)this.emit("removeListener",type,listener)}return this};EventEmitter.prototype.removeAllListeners=function(type){var key,listeners;if(!this._events)return this;if(!this._events.removeListener){if(arguments.length===0)this._events={};else if(this._events[type])delete this._events[type];return this}if(arguments.length===0){for(key in this._events){if(key==="removeListener")continue;this.removeAllListeners(key)}this.removeAllListeners("removeListener");this._events={};return this}listeners=this._events[type];if(isFunction(listeners)){this.removeListener(type,listeners)}else if(listeners){while(listeners.length)this.removeListener(type,listeners[listeners.length-1])}delete this._events[type];return this};EventEmitter.prototype.listeners=function(type){var ret;if(!this._events||!this._events[type])ret=[];else if(isFunction(this._events[type]))ret=[this._events[type]];else ret=this._events[type].slice();return ret};EventEmitter.prototype.listenerCount=function(type){if(this._events){var evlistener=this._events[type];if(isFunction(evlistener))return 1;else if(evlistener)return evlistener.length}return 0};EventEmitter.listenerCount=function(emitter,type){return emitter.listenerCount(type)};function isFunction(arg){return typeof arg==="function"}function isNumber(arg){return typeof arg==="number"}function isObject(arg){return typeof arg==="object"&&arg!==null}function isUndefined(arg){return arg===void 0}},{}],2:[function(require,module,exports){var UA,browser,mode,platform,ua;ua=navigator.userAgent.toLowerCase();platform=navigator.platform.toLowerCase();UA=ua.match(/(opera|ie|firefox|chrome|version)[\s\/:]([\w\d\.]+)?.*?(safari|version[\s\/:]([\w\d\.]+)|$)/)||[null,"unknown",0];mode=UA[1]==="ie"&&document.documentMode;browser={name:UA[1]==="version"?UA[3]:UA[1],version:mode||parseFloat(UA[1]==="opera"&&UA[4]?UA[4]:UA[2]),platform:{name:ua.match(/ip(?:ad|od|hone)/)?"ios":(ua.match(/(?:webos|android)/)||platform.match(/mac|win|linux/)||["other"])[0]}};browser[browser.name]=true;browser[browser.name+parseInt(browser.version,10)]=true;browser.platform[browser.platform.name]=true;module.exports=browser},{}],3:[function(require,module,exports){var EventEmitter,GIF,browser,extend=function(child,parent){for(var key in parent){if(hasProp.call(parent,key))child[key]=parent[key]}function ctor(){this.constructor=child}ctor.prototype=parent.prototype;child.prototype=new ctor;child.__super__=parent.prototype;return child},hasProp={}.hasOwnProperty,indexOf=[].indexOf||function(item){for(var i=0,l=this.length;i<l;i++){if(i in this&&this[i]===item)return i}return-1},slice=[].slice;EventEmitter=require("events").EventEmitter;browser=require("./browser.coffee");GIF=function(superClass){var defaults,frameDefaults;extend(GIF,superClass);defaults={workerScript:"gif.worker.js",workers:2,repeat:0,background:"#fff",quality:10,width:null,height:null,transparent:null,debug:false,dither:false};frameDefaults={delay:500,copy:false};function GIF(options){var base,key,value;this.running=false;this.options={};this.frames=[];this.freeWorkers=[];this.activeWorkers=[];this.setOptions(options);for(key in defaults){value=defaults[key];if((base=this.options)[key]==null){base[key]=value}}}GIF.prototype.setOption=function(key,value){this.options[key]=value;if(this._canvas!=null&&(key==="width"||key==="height")){return this._canvas[key]=value}};GIF.prototype.setOptions=function(options){var key,results,value;results=[];for(key in options){if(!hasProp.call(options,key))continue;value=options[key];results.push(this.setOption(key,value))}return results};GIF.prototype.addFrame=function(image,options){var frame,key;if(options==null){options={}}frame={};frame.transparent=this.options.transparent;for(key in frameDefaults){frame[key]=options[key]||frameDefaults[key]}if(this.options.width==null){this.setOption("width",image.width)}if(this.options.height==null){this.setOption("height",image.height)}if(typeof ImageData!=="undefined"&&ImageData!==null&&image instanceof ImageData){frame.data=image.data}else if(typeof CanvasRenderingContext2D!=="undefined"&&CanvasRenderingContext2D!==null&&image instanceof CanvasRenderingContext2D||typeof WebGLRenderingContext!=="undefined"&&WebGLRenderingContext!==null&&image instanceof WebGLRenderingContext){if(options.copy){frame.data=this.getContextData(image)}else{frame.context=image}}else if(image.childNodes!=null){if(options.copy){frame.data=this.getImageData(image)}else{frame.image=image}}else{throw new Error("Invalid image")}return this.frames.push(frame)};GIF.prototype.render=function(){var i,j,numWorkers,ref;if(this.running){throw new Error("Already running")}if(this.options.width==null||this.options.height==null){throw new Error("Width and height must be set prior to rendering")}this.running=true;this.nextFrame=0;this.finishedFrames=0;this.imageParts=function(){var j,ref,results;results=[];for(i=j=0,ref=this.frames.length;0<=ref?j<ref:j>ref;i=0<=ref?++j:--j){results.push(null)}return results}.call(this);numWorkers=this.spawnWorkers();if(this.options.globalPalette===true){this.renderNextFrame()}else{for(i=j=0,ref=numWorkers;0<=ref?j<ref:j>ref;i=0<=ref?++j:--j){this.renderNextFrame()}}this.emit("start");return this.emit("progress",0)};GIF.prototype.abort=function(){var worker;while(true){worker=this.activeWorkers.shift();if(worker==null){break}this.log("killing active worker");worker.terminate()}this.running=false;return this.emit("abort")};GIF.prototype.spawnWorkers=function(){var j,numWorkers,ref,results;numWorkers=Math.min(this.options.workers,this.frames.length);(function(){results=[];for(var j=ref=this.freeWorkers.length;ref<=numWorkers?j<numWorkers:j>numWorkers;ref<=numWorkers?j++:j--){results.push(j)}return results}).apply(this).forEach(function(_this){return function(i){var worker;_this.log("spawning worker "+i);worker=new Worker(_this.options.workerScript);worker.onmessage=function(event){_this.activeWorkers.splice(_this.activeWorkers.indexOf(worker),1);_this.freeWorkers.push(worker);return _this.frameFinished(event.data)};return _this.freeWorkers.push(worker)}}(this));return numWorkers};GIF.prototype.frameFinished=function(frame){var i,j,ref;this.log("frame "+frame.index+" finished - "+this.activeWorkers.length+" active");this.finishedFrames++;this.emit("progress",this.finishedFrames/this.frames.length);this.imageParts[frame.index]=frame;if(this.options.globalPalette===true){this.options.globalPalette=frame.globalPalette;this.log("global palette analyzed");if(this.frames.length>2){for(i=j=1,ref=this.freeWorkers.length;1<=ref?j<ref:j>ref;i=1<=ref?++j:--j){this.renderNextFrame()}}}if(indexOf.call(this.imageParts,null)>=0){return this.renderNextFrame()}else{return this.finishRendering()}};GIF.prototype.finishRendering=function(){var data,frame,i,image,j,k,l,len,len1,len2,len3,offset,page,ref,ref1,ref2;len=0;ref=this.imageParts;for(j=0,len1=ref.length;j<len1;j++){frame=ref[j];len+=(frame.data.length-1)*frame.pageSize+frame.cursor}len+=frame.pageSize-frame.cursor;this.log("rendering finished - filesize "+Math.round(len/1e3)+"kb");data=new Uint8Array(len);offset=0;ref1=this.imageParts;for(k=0,len2=ref1.length;k<len2;k++){frame=ref1[k];ref2=frame.data;for(i=l=0,len3=ref2.length;l<len3;i=++l){page=ref2[i];data.set(page,offset);if(i===frame.data.length-1){offset+=frame.cursor}else{offset+=frame.pageSize}}}image=new Blob([data],{type:"image/gif"});return this.emit("finished",image,data)};GIF.prototype.renderNextFrame=function(){var frame,task,worker;if(this.freeWorkers.length===0){throw new Error("No free workers")}if(this.nextFrame>=this.frames.length){return}frame=this.frames[this.nextFrame++];worker=this.freeWorkers.shift();task=this.getTask(frame);this.log("starting frame "+(task.index+1)+" of "+this.frames.length);this.activeWorkers.push(worker);return worker.postMessage(task)};GIF.prototype.getContextData=function(ctx){return ctx.getImageData(0,0,this.options.width,this.options.height).data};GIF.prototype.getImageData=function(image){var ctx;if(this._canvas==null){this._canvas=document.createElement("canvas");this._canvas.width=this.options.width;this._canvas.height=this.options.height}ctx=this._canvas.getContext("2d");ctx.setFill=this.options.background;ctx.fillRect(0,0,this.options.width,this.options.height);ctx.drawImage(image,0,0);return this.getContextData(ctx)};GIF.prototype.getTask=function(frame){var index,task;index=this.frames.indexOf(frame);task={index:index,last:index===this.frames.length-1,delay:frame.delay,transparent:frame.transparent,width:this.options.width,height:this.options.height,quality:this.options.quality,dither:this.options.dither,globalPalette:this.options.globalPalette,repeat:this.options.repeat,canTransfer:browser.name==="chrome"};if(frame.data!=null){task.data=frame.data}else if(frame.context!=null){task.data=this.getContextData(frame.context)}else if(frame.image!=null){task.data=this.getImageData(frame.image)}else{throw new Error("Invalid frame")}return task};GIF.prototype.log=function(){var args;args=1<=arguments.length?slice.call(arguments,0):[];if(!this.options.debug){return}return console.log.apply(console,args)};return GIF}(EventEmitter);module.exports=GIF},{"./browser.coffee":2,events:1}]},{},[3])(3)});
+//# sourceMappingURL=gif.js.map
+
+
+</script>
+<script>
+const GIF_WORKER_SRC = "// gif.worker.js 0.2.0 - https://github.com/jnordberg/gif.js\n(function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require==\"function\"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error(\"Cannot find module '\"+o+\"'\");throw f.code=\"MODULE_NOT_FOUND\",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require==\"function\"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){var NeuQuant=require(\"./TypedNeuQuant.js\");var LZWEncoder=require(\"./LZWEncoder.js\");function ByteArray(){this.page=-1;this.pages=[];this.newPage()}ByteArray.pageSize=4096;ByteArray.charMap={};for(var i=0;i<256;i++)ByteArray.charMap[i]=String.fromCharCode(i);ByteArray.prototype.newPage=function(){this.pages[++this.page]=new Uint8Array(ByteArray.pageSize);this.cursor=0};ByteArray.prototype.getData=function(){var rv=\"\";for(var p=0;p<this.pages.length;p++){for(var i=0;i<ByteArray.pageSize;i++){rv+=ByteArray.charMap[this.pages[p][i]]}}return rv};ByteArray.prototype.writeByte=function(val){if(this.cursor>=ByteArray.pageSize)this.newPage();this.pages[this.page][this.cursor++]=val};ByteArray.prototype.writeUTFBytes=function(string){for(var l=string.length,i=0;i<l;i++)this.writeByte(string.charCodeAt(i))};ByteArray.prototype.writeBytes=function(array,offset,length){for(var l=length||array.length,i=offset||0;i<l;i++)this.writeByte(array[i])};function GIFEncoder(width,height){this.width=~~width;this.height=~~height;this.transparent=null;this.transIndex=0;this.repeat=-1;this.delay=0;this.image=null;this.pixels=null;this.indexedPixels=null;this.colorDepth=null;this.colorTab=null;this.neuQuant=null;this.usedEntry=new Array;this.palSize=7;this.dispose=-1;this.firstFrame=true;this.sample=10;this.dither=false;this.globalPalette=false;this.out=new ByteArray}GIFEncoder.prototype.setDelay=function(milliseconds){this.delay=Math.round(milliseconds/10)};GIFEncoder.prototype.setFrameRate=function(fps){this.delay=Math.round(100/fps)};GIFEncoder.prototype.setDispose=function(disposalCode){if(disposalCode>=0)this.dispose=disposalCode};GIFEncoder.prototype.setRepeat=function(repeat){this.repeat=repeat};GIFEncoder.prototype.setTransparent=function(color){this.transparent=color};GIFEncoder.prototype.addFrame=function(imageData){this.image=imageData;this.colorTab=this.globalPalette&&this.globalPalette.slice?this.globalPalette:null;this.getImagePixels();this.analyzePixels();if(this.globalPalette===true)this.globalPalette=this.colorTab;if(this.firstFrame){this.writeLSD();this.writePalette();if(this.repeat>=0){this.writeNetscapeExt()}}this.writeGraphicCtrlExt();this.writeImageDesc();if(!this.firstFrame&&!this.globalPalette)this.writePalette();this.writePixels();this.firstFrame=false};GIFEncoder.prototype.finish=function(){this.out.writeByte(59)};GIFEncoder.prototype.setQuality=function(quality){if(quality<1)quality=1;this.sample=quality};GIFEncoder.prototype.setDither=function(dither){if(dither===true)dither=\"FloydSteinberg\";this.dither=dither};GIFEncoder.prototype.setGlobalPalette=function(palette){this.globalPalette=palette};GIFEncoder.prototype.getGlobalPalette=function(){return this.globalPalette&&this.globalPalette.slice&&this.globalPalette.slice(0)||this.globalPalette};GIFEncoder.prototype.writeHeader=function(){this.out.writeUTFBytes(\"GIF89a\")};GIFEncoder.prototype.analyzePixels=function(){if(!this.colorTab){this.neuQuant=new NeuQuant(this.pixels,this.sample);this.neuQuant.buildColormap();this.colorTab=this.neuQuant.getColormap()}if(this.dither){this.ditherPixels(this.dither.replace(\"-serpentine\",\"\"),this.dither.match(/-serpentine/)!==null)}else{this.indexPixels()}this.pixels=null;this.colorDepth=8;this.palSize=7;if(this.transparent!==null){this.transIndex=this.findClosest(this.transparent,true)}};GIFEncoder.prototype.indexPixels=function(imgq){var nPix=this.pixels.length/3;this.indexedPixels=new Uint8Array(nPix);var k=0;for(var j=0;j<nPix;j++){var index=this.findClosestRGB(this.pixels[k++]&255,this.pixels[k++]&255,this.pixels[k++]&255);this.usedEntry[index]=true;this.indexedPixels[j]=index}};GIFEncoder.prototype.ditherPixels=function(kernel,serpentine){var kernels={FalseFloydSteinberg:[[3/8,1,0],[3/8,0,1],[2/8,1,1]],FloydSteinberg:[[7/16,1,0],[3/16,-1,1],[5/16,0,1],[1/16,1,1]],Stucki:[[8/42,1,0],[4/42,2,0],[2/42,-2,1],[4/42,-1,1],[8/42,0,1],[4/42,1,1],[2/42,2,1],[1/42,-2,2],[2/42,-1,2],[4/42,0,2],[2/42,1,2],[1/42,2,2]],Atkinson:[[1/8,1,0],[1/8,2,0],[1/8,-1,1],[1/8,0,1],[1/8,1,1],[1/8,0,2]]};if(!kernel||!kernels[kernel]){throw\"Unknown dithering kernel: \"+kernel}var ds=kernels[kernel];var index=0,height=this.height,width=this.width,data=this.pixels;var direction=serpentine?-1:1;this.indexedPixels=new Uint8Array(this.pixels.length/3);for(var y=0;y<height;y++){if(serpentine)direction=direction*-1;for(var x=direction==1?0:width-1,xend=direction==1?width:0;x!==xend;x+=direction){index=y*width+x;var idx=index*3;var r1=data[idx];var g1=data[idx+1];var b1=data[idx+2];idx=this.findClosestRGB(r1,g1,b1);this.usedEntry[idx]=true;this.indexedPixels[index]=idx;idx*=3;var r2=this.colorTab[idx];var g2=this.colorTab[idx+1];var b2=this.colorTab[idx+2];var er=r1-r2;var eg=g1-g2;var eb=b1-b2;for(var i=direction==1?0:ds.length-1,end=direction==1?ds.length:0;i!==end;i+=direction){var x1=ds[i][1];var y1=ds[i][2];if(x1+x>=0&&x1+x<width&&y1+y>=0&&y1+y<height){var d=ds[i][0];idx=index+x1+y1*width;idx*=3;data[idx]=Math.max(0,Math.min(255,data[idx]+er*d));data[idx+1]=Math.max(0,Math.min(255,data[idx+1]+eg*d));data[idx+2]=Math.max(0,Math.min(255,data[idx+2]+eb*d))}}}}};GIFEncoder.prototype.findClosest=function(c,used){return this.findClosestRGB((c&16711680)>>16,(c&65280)>>8,c&255,used)};GIFEncoder.prototype.findClosestRGB=function(r,g,b,used){if(this.colorTab===null)return-1;if(this.neuQuant&&!used){return this.neuQuant.lookupRGB(r,g,b)}var c=b|g<<8|r<<16;var minpos=0;var dmin=256*256*256;var len=this.colorTab.length;for(var i=0,index=0;i<len;index++){var dr=r-(this.colorTab[i++]&255);var dg=g-(this.colorTab[i++]&255);var db=b-(this.colorTab[i++]&255);var d=dr*dr+dg*dg+db*db;if((!used||this.usedEntry[index])&&d<dmin){dmin=d;minpos=index}}return minpos};GIFEncoder.prototype.getImagePixels=function(){var w=this.width;var h=this.height;this.pixels=new Uint8Array(w*h*3);var data=this.image;var srcPos=0;var count=0;for(var i=0;i<h;i++){for(var j=0;j<w;j++){this.pixels[count++]=data[srcPos++];this.pixels[count++]=data[srcPos++];this.pixels[count++]=data[srcPos++];srcPos++}}};GIFEncoder.prototype.writeGraphicCtrlExt=function(){this.out.writeByte(33);this.out.writeByte(249);this.out.writeByte(4);var transp,disp;if(this.transparent===null){transp=0;disp=0}else{transp=1;disp=2}if(this.dispose>=0){disp=dispose&7}disp<<=2;this.out.writeByte(0|disp|0|transp);this.writeShort(this.delay);this.out.writeByte(this.transIndex);this.out.writeByte(0)};GIFEncoder.prototype.writeImageDesc=function(){this.out.writeByte(44);this.writeShort(0);this.writeShort(0);this.writeShort(this.width);this.writeShort(this.height);if(this.firstFrame||this.globalPalette){this.out.writeByte(0)}else{this.out.writeByte(128|0|0|0|this.palSize)}};GIFEncoder.prototype.writeLSD=function(){this.writeShort(this.width);this.writeShort(this.height);this.out.writeByte(128|112|0|this.palSize);this.out.writeByte(0);this.out.writeByte(0)};GIFEncoder.prototype.writeNetscapeExt=function(){this.out.writeByte(33);this.out.writeByte(255);this.out.writeByte(11);this.out.writeUTFBytes(\"NETSCAPE2.0\");this.out.writeByte(3);this.out.writeByte(1);this.writeShort(this.repeat);this.out.writeByte(0)};GIFEncoder.prototype.writePalette=function(){this.out.writeBytes(this.colorTab);var n=3*256-this.colorTab.length;for(var i=0;i<n;i++)this.out.writeByte(0)};GIFEncoder.prototype.writeShort=function(pValue){this.out.writeByte(pValue&255);this.out.writeByte(pValue>>8&255)};GIFEncoder.prototype.writePixels=function(){var enc=new LZWEncoder(this.width,this.height,this.indexedPixels,this.colorDepth);enc.encode(this.out)};GIFEncoder.prototype.stream=function(){return this.out};module.exports=GIFEncoder},{\"./LZWEncoder.js\":2,\"./TypedNeuQuant.js\":3}],2:[function(require,module,exports){var EOF=-1;var BITS=12;var HSIZE=5003;var masks=[0,1,3,7,15,31,63,127,255,511,1023,2047,4095,8191,16383,32767,65535];function LZWEncoder(width,height,pixels,colorDepth){var initCodeSize=Math.max(2,colorDepth);var accum=new Uint8Array(256);var htab=new Int32Array(HSIZE);var codetab=new Int32Array(HSIZE);var cur_accum,cur_bits=0;var a_count;var free_ent=0;var maxcode;var clear_flg=false;var g_init_bits,ClearCode,EOFCode;function char_out(c,outs){accum[a_count++]=c;if(a_count>=254)flush_char(outs)}function cl_block(outs){cl_hash(HSIZE);free_ent=ClearCode+2;clear_flg=true;output(ClearCode,outs)}function cl_hash(hsize){for(var i=0;i<hsize;++i)htab[i]=-1}function compress(init_bits,outs){var fcode,c,i,ent,disp,hsize_reg,hshift;g_init_bits=init_bits;clear_flg=false;n_bits=g_init_bits;maxcode=MAXCODE(n_bits);ClearCode=1<<init_bits-1;EOFCode=ClearCode+1;free_ent=ClearCode+2;a_count=0;ent=nextPixel();hshift=0;for(fcode=HSIZE;fcode<65536;fcode*=2)++hshift;hshift=8-hshift;hsize_reg=HSIZE;cl_hash(hsize_reg);output(ClearCode,outs);outer_loop:while((c=nextPixel())!=EOF){fcode=(c<<BITS)+ent;i=c<<hshift^ent;if(htab[i]===fcode){ent=codetab[i];continue}else if(htab[i]>=0){disp=hsize_reg-i;if(i===0)disp=1;do{if((i-=disp)<0)i+=hsize_reg;if(htab[i]===fcode){ent=codetab[i];continue outer_loop}}while(htab[i]>=0)}output(ent,outs);ent=c;if(free_ent<1<<BITS){codetab[i]=free_ent++;htab[i]=fcode}else{cl_block(outs)}}output(ent,outs);output(EOFCode,outs)}function encode(outs){outs.writeByte(initCodeSize);remaining=width*height;curPixel=0;compress(initCodeSize+1,outs);outs.writeByte(0)}function flush_char(outs){if(a_count>0){outs.writeByte(a_count);outs.writeBytes(accum,0,a_count);a_count=0}}function MAXCODE(n_bits){return(1<<n_bits)-1}function nextPixel(){if(remaining===0)return EOF;--remaining;var pix=pixels[curPixel++];return pix&255}function output(code,outs){cur_accum&=masks[cur_bits];if(cur_bits>0)cur_accum|=code<<cur_bits;else cur_accum=code;cur_bits+=n_bits;while(cur_bits>=8){char_out(cur_accum&255,outs);cur_accum>>=8;cur_bits-=8}if(free_ent>maxcode||clear_flg){if(clear_flg){maxcode=MAXCODE(n_bits=g_init_bits);clear_flg=false}else{++n_bits;if(n_bits==BITS)maxcode=1<<BITS;else maxcode=MAXCODE(n_bits)}}if(code==EOFCode){while(cur_bits>0){char_out(cur_accum&255,outs);cur_accum>>=8;cur_bits-=8}flush_char(outs)}}this.encode=encode}module.exports=LZWEncoder},{}],3:[function(require,module,exports){var ncycles=100;var netsize=256;var maxnetpos=netsize-1;var netbiasshift=4;var intbiasshift=16;var intbias=1<<intbiasshift;var gammashift=10;var gamma=1<<gammashift;var betashift=10;var beta=intbias>>betashift;var betagamma=intbias<<gammashift-betashift;var initrad=netsize>>3;var radiusbiasshift=6;var radiusbias=1<<radiusbiasshift;var initradius=initrad*radiusbias;var radiusdec=30;var alphabiasshift=10;var initalpha=1<<alphabiasshift;var alphadec;var radbiasshift=8;var radbias=1<<radbiasshift;var alpharadbshift=alphabiasshift+radbiasshift;var alpharadbias=1<<alpharadbshift;var prime1=499;var prime2=491;var prime3=487;var prime4=503;var minpicturebytes=3*prime4;function NeuQuant(pixels,samplefac){var network;var netindex;var bias;var freq;var radpower;function init(){network=[];netindex=new Int32Array(256);bias=new Int32Array(netsize);freq=new Int32Array(netsize);radpower=new Int32Array(netsize>>3);var i,v;for(i=0;i<netsize;i++){v=(i<<netbiasshift+8)/netsize;network[i]=new Float64Array([v,v,v,0]);freq[i]=intbias/netsize;bias[i]=0}}function unbiasnet(){for(var i=0;i<netsize;i++){network[i][0]>>=netbiasshift;network[i][1]>>=netbiasshift;network[i][2]>>=netbiasshift;network[i][3]=i}}function altersingle(alpha,i,b,g,r){network[i][0]-=alpha*(network[i][0]-b)/initalpha;network[i][1]-=alpha*(network[i][1]-g)/initalpha;network[i][2]-=alpha*(network[i][2]-r)/initalpha}function alterneigh(radius,i,b,g,r){var lo=Math.abs(i-radius);var hi=Math.min(i+radius,netsize);var j=i+1;var k=i-1;var m=1;var p,a;while(j<hi||k>lo){a=radpower[m++];if(j<hi){p=network[j++];p[0]-=a*(p[0]-b)/alpharadbias;p[1]-=a*(p[1]-g)/alpharadbias;p[2]-=a*(p[2]-r)/alpharadbias}if(k>lo){p=network[k--];p[0]-=a*(p[0]-b)/alpharadbias;p[1]-=a*(p[1]-g)/alpharadbias;p[2]-=a*(p[2]-r)/alpharadbias}}}function contest(b,g,r){var bestd=~(1<<31);var bestbiasd=bestd;var bestpos=-1;var bestbiaspos=bestpos;var i,n,dist,biasdist,betafreq;for(i=0;i<netsize;i++){n=network[i];dist=Math.abs(n[0]-b)+Math.abs(n[1]-g)+Math.abs(n[2]-r);if(dist<bestd){bestd=dist;bestpos=i}biasdist=dist-(bias[i]>>intbiasshift-netbiasshift);if(biasdist<bestbiasd){bestbiasd=biasdist;bestbiaspos=i}betafreq=freq[i]>>betashift;freq[i]-=betafreq;bias[i]+=betafreq<<gammashift}freq[bestpos]+=beta;bias[bestpos]-=betagamma;return bestbiaspos}function inxbuild(){var i,j,p,q,smallpos,smallval,previouscol=0,startpos=0;for(i=0;i<netsize;i++){p=network[i];smallpos=i;smallval=p[1];for(j=i+1;j<netsize;j++){q=network[j];if(q[1]<smallval){smallpos=j;smallval=q[1]}}q=network[smallpos];if(i!=smallpos){j=q[0];q[0]=p[0];p[0]=j;j=q[1];q[1]=p[1];p[1]=j;j=q[2];q[2]=p[2];p[2]=j;j=q[3];q[3]=p[3];p[3]=j}if(smallval!=previouscol){netindex[previouscol]=startpos+i>>1;for(j=previouscol+1;j<smallval;j++)netindex[j]=i;previouscol=smallval;startpos=i}}netindex[previouscol]=startpos+maxnetpos>>1;for(j=previouscol+1;j<256;j++)netindex[j]=maxnetpos}function inxsearch(b,g,r){var a,p,dist;var bestd=1e3;var best=-1;var i=netindex[g];var j=i-1;while(i<netsize||j>=0){if(i<netsize){p=network[i];dist=p[1]-g;if(dist>=bestd)i=netsize;else{i++;if(dist<0)dist=-dist;a=p[0]-b;if(a<0)a=-a;dist+=a;if(dist<bestd){a=p[2]-r;if(a<0)a=-a;dist+=a;if(dist<bestd){bestd=dist;best=p[3]}}}}if(j>=0){p=network[j];dist=g-p[1];if(dist>=bestd)j=-1;else{j--;if(dist<0)dist=-dist;a=p[0]-b;if(a<0)a=-a;dist+=a;if(dist<bestd){a=p[2]-r;if(a<0)a=-a;dist+=a;if(dist<bestd){bestd=dist;best=p[3]}}}}}return best}function learn(){var i;var lengthcount=pixels.length;var alphadec=30+(samplefac-1)/3;var samplepixels=lengthcount/(3*samplefac);var delta=~~(samplepixels/ncycles);var alpha=initalpha;var radius=initradius;var rad=radius>>radiusbiasshift;if(rad<=1)rad=0;for(i=0;i<rad;i++)radpower[i]=alpha*((rad*rad-i*i)*radbias/(rad*rad));var step;if(lengthcount<minpicturebytes){samplefac=1;step=3}else if(lengthcount%prime1!==0){step=3*prime1}else if(lengthcount%prime2!==0){step=3*prime2}else if(lengthcount%prime3!==0){step=3*prime3}else{step=3*prime4}var b,g,r,j;var pix=0;i=0;while(i<samplepixels){b=(pixels[pix]&255)<<netbiasshift;g=(pixels[pix+1]&255)<<netbiasshift;r=(pixels[pix+2]&255)<<netbiasshift;j=contest(b,g,r);altersingle(alpha,j,b,g,r);if(rad!==0)alterneigh(rad,j,b,g,r);pix+=step;if(pix>=lengthcount)pix-=lengthcount;i++;if(delta===0)delta=1;if(i%delta===0){alpha-=alpha/alphadec;radius-=radius/radiusdec;rad=radius>>radiusbiasshift;if(rad<=1)rad=0;for(j=0;j<rad;j++)radpower[j]=alpha*((rad*rad-j*j)*radbias/(rad*rad))}}}function buildColormap(){init();learn();unbiasnet();inxbuild()}this.buildColormap=buildColormap;function getColormap(){var map=[];var index=[];for(var i=0;i<netsize;i++)index[network[i][3]]=i;var k=0;for(var l=0;l<netsize;l++){var j=index[l];map[k++]=network[j][0];map[k++]=network[j][1];map[k++]=network[j][2]}return map}this.getColormap=getColormap;this.lookupRGB=inxsearch}module.exports=NeuQuant},{}],4:[function(require,module,exports){var GIFEncoder,renderFrame;GIFEncoder=require(\"./GIFEncoder.js\");renderFrame=function(frame){var encoder,page,stream,transfer;encoder=new GIFEncoder(frame.width,frame.height);if(frame.index===0){encoder.writeHeader()}else{encoder.firstFrame=false}encoder.setTransparent(frame.transparent);encoder.setRepeat(frame.repeat);encoder.setDelay(frame.delay);encoder.setQuality(frame.quality);encoder.setDither(frame.dither);encoder.setGlobalPalette(frame.globalPalette);encoder.addFrame(frame.data);if(frame.last){encoder.finish()}if(frame.globalPalette===true){frame.globalPalette=encoder.getGlobalPalette()}stream=encoder.stream();frame.data=stream.pages;frame.cursor=stream.cursor;frame.pageSize=stream.constructor.pageSize;if(frame.canTransfer){transfer=function(){var i,len,ref,results;ref=frame.data;results=[];for(i=0,len=ref.length;i<len;i++){page=ref[i];results.push(page.buffer)}return results}();return self.postMessage(frame,transfer)}else{return self.postMessage(frame)}};self.onmessage=function(event){return renderFrame(event.data)}},{\"./GIFEncoder.js\":1}]},{},[4]);\n//# sourceMappingURL=gif.worker.js.map\n";
+const FONT_OPTIONS = {
+  system:  {label:'System sans',    stack:"-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"},
+  manrope: {label:'Manrope',        stack:"'Manrope', -apple-system, sans-serif"},
+  inter:   {label:'Inter',          stack:"'Inter', -apple-system, sans-serif"},
+  poppins: {label:'Poppins',        stack:"'Poppins', -apple-system, sans-serif"},
+  arial:   {label:'Arial',          stack:"Arial, Helvetica, sans-serif"},
+  helvetica:{label:'Helvetica',     stack:"'Helvetica Neue', Helvetica, Arial, sans-serif"},
+  georgia: {label:'Georgia (serif)',stack:"Georgia, 'Times New Roman', serif"},
+  times:   {label:'Times New Roman',stack:"'Times New Roman', Times, serif"},
+  courier: {label:'Courier (mono)', stack:"'Courier New', Courier, monospace"},
+  verdana: {label:'Verdana',        stack:"Verdana, Geneva, sans-serif"},
+  trebuchet:{label:'Trebuchet MS',  stack:"'Trebuchet MS', sans-serif"}
+};
+
+const THEMES = {
+  neoBrutalist:{bg:'#d7e3d8', surface:'#ffffff', ink:'#12140f', muted:'#55584f', accent:'#dc2626', border:'#12140f', borderWeight:'thick', corner:'sharp', shadow:'hard', pattern:'grid', shimmer:'bold', headFont:'system', bodyFont:'system', labelFont:'courier', headSize:1, bodySize:1, labelSize:1, showSurface:true},
+  softMinimal:{bg:'#f5f5f4', surface:'#ffffff', ink:'#1c1c1c', muted:'#8a8a8a', accent:'#2563eb', border:'#e5e5e5', borderWeight:'thin', corner:'rounded', shadow:'soft', pattern:'none', shimmer:'subtle', headFont:'inter', bodyFont:'inter', labelFont:'inter', headSize:1, bodySize:1, labelSize:1, showSurface:true},
+  darkMode:{bg:'#0b0e0c', surface:'#15181a', ink:'#f2f2f0', muted:'#9aa09b', accent:'#22d3ee', border:'#2a2f2b', borderWeight:'medium', corner:'rounded', shadow:'soft', pattern:'dots', shimmer:'bold', headFont:'manrope', bodyFont:'system', labelFont:'system', headSize:1, bodySize:1, labelSize:1, showSurface:true},
+  editorial:{bg:'#efe9de', surface:'#fffdf8', ink:'#231f1a', muted:'#7a7368', accent:'#b34700', border:'#231f1a', borderWeight:'medium', corner:'sharp', shadow:'hard', pattern:'none', shimmer:'off', headFont:'georgia', bodyFont:'system', labelFont:'system', headSize:1, bodySize:1, labelSize:1, showSurface:true}
+};
+
+const CONTENT_PRESETS = {
+  announcement:{tag:'NEWS', eyebrow:'PROJECT UPDATE · V2', headline:'New feature is **live** today', body:'A short line about what shipped and why it matters to your users.'},
+  alpha:{tag:'TIP', eyebrow:'PRO TIP', headline:'Do this **one thing** first', body:'One concrete, specific tip your audience can act on right away.'},
+  milestone:{tag:'STAT', eyebrow:'MILESTONE', headline:'**10,000** users onboarded', stat:'10,000', statLabel:'total users', body:'A short line of context about how you got here.'},
+  quote:{tag:'QUOTE', eyebrow:'FROM THE COMMUNITY', headline:'This saved me **hours** every week', body:'— shared by a user in your community'},
+  reminder:{tag:'CTA', eyebrow:'HEADS UP', headline:'Please read **before** you continue', body:'A short warning or reminder relevant to your audience.'}
+};
+
+const $ = id => document.getElementById(id);
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+
+function hexToRgba(hex, alpha){
+  const h = hex.replace('#','');
+  const r = parseInt(h.substring(0,2),16), g = parseInt(h.substring(2,4),16), b = parseInt(h.substring(4,6),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function fontStack(key){ return (FONT_OPTIONS[key] || FONT_OPTIONS.system).stack; }
+
+// populate the font <select> elements
+(function populateFontSelects(){
+  ['headFont','bodyFont','labelFont','memeCaptionFont'].forEach(id=>{
+    const sel = $(id);
+    if(!sel) return;
+    Object.keys(FONT_OPTIONS).forEach(key=>{
+      const opt = document.createElement('option');
+      opt.value = key; opt.textContent = FONT_OPTIONS[key].label;
+      sel.appendChild(opt);
+    });
+  });
+})();
+
+function roundedPath(c, x, y, w, h, r){
+  c.beginPath();
+  if(r <= 0){ c.rect(x,y,w,h); return; }
+  r = Math.min(r, w/2, h/2);
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();
+}
+
+function borderPx(weight, W){
+  if(weight === 'none') return 0;
+  if(weight === 'thin') return Math.max(1.5, W*0.0014);
+  if(weight === 'medium') return Math.max(2, W*0.0022);
+  return Math.max(2.5, W*0.004);
+}
+
+function drawTracked(c, text, cx, y, opts){
+  const {font, color, spacing, align='center'} = opts;
+  c.font = font;
+  let total = 0;
+  const widths = [...text].map(ch=>{const w=c.measureText(ch).width; total += w + spacing; return w;});
+  total -= spacing;
+  let x = align==='center' ? cx - total/2 : cx;
+  c.fillStyle = color;
+  c.textBaseline = 'alphabetic';
+  [...text].forEach((ch,i)=>{ c.fillText(ch, x, y); x += widths[i] + spacing; });
+}
+
+function layoutWords(c, text, font, accentFont, maxWidth){
+  const tokens = [];
+  text.split(/\*\*(.+?)\*\*/g).forEach((chunk, i)=>{
+    const accent = i % 2 === 1;
+    chunk.split(/\s+/).filter(Boolean).forEach(w => tokens.push({w, accent}));
+  });
+  const lines = [];
+  let line = [], lineWidth = 0;
+  const spaceW = (()=>{c.font = font; return c.measureText(' ').width;})();
+  tokens.forEach(tok=>{
+    c.font = tok.accent ? accentFont : font;
+    const w = c.measureText(tok.w).width;
+    const extra = line.length ? spaceW : 0;
+    if(lineWidth + extra + w > maxWidth && line.length){ lines.push(line); line = [tok]; lineWidth = w; }
+    else { line.push(tok); lineWidth += extra + w; }
+  });
+  if(line.length) lines.push(line);
+  return {lines, spaceW};
+}
+
+function drawWrapped(c, text, font, accentFont, accentColor, inkColor, cx, startY, maxWidth, lineHeight, align='center'){
+  const {lines, spaceW} = layoutWords(c, text, font, accentFont, maxWidth);
+  let y = startY;
+  lines.forEach(line=>{
+    let lw = 0;
+    line.forEach((tok,i)=>{ c.font = tok.accent ? accentFont : font; lw += c.measureText(tok.w).width + (i? spaceW:0); });
+    let x = align==='center' ? cx - lw/2 : cx;
+    line.forEach(tok=>{
+      c.font = tok.accent ? accentFont : font;
+      c.fillStyle = tok.accent ? accentColor : inkColor;
+      c.textBaseline = 'alphabetic';
+      c.fillText(tok.w, x, y);
+      x += c.measureText(tok.w).width + spaceW;
+    });
+    y += lineHeight;
+  });
+  return y;
+}
+
+// simple (no-highlight) wrap for meme captions / quote / attribution
+function wrapPlain(c, text, font, maxWidth){
+  c.font = font;
+  const words = (text||'').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  words.forEach(w=>{
+    const test = line ? line + ' ' + w : w;
+    if(c.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+
+function drawColorfulShimmer(c, cx, cy, w, h, radius, thickness, phase, isCircle){
+  const startAngle = phase * Math.PI * 2;
+  let grad;
+  const colors = ['#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#007aff','#5856d6','#ff2d55','#ff3b30'];
+  if(c.createConicGradient){
+    grad = c.createConicGradient(startAngle, cx, cy);
+    colors.forEach((col,i)=> grad.addColorStop(i/(colors.length-1), col));
+  } else {
+    grad = c.createLinearGradient(cx-w/2, cy-h/2, cx+w/2, cy+h/2);
+    grad.addColorStop(0, colors[0]); grad.addColorStop(0.33, colors[2]);
+    grad.addColorStop(0.66, colors[5]); grad.addColorStop(1, colors[0]);
+  }
+  c.save();
+  c.lineWidth = thickness;
+  c.strokeStyle = grad;
+  if(isCircle){
+    c.beginPath(); c.arc(cx, cy, Math.min(w,h)/2, 0, Math.PI*2); c.stroke();
+  } else {
+    roundedPath(c, cx-w/2, cy-h/2, w, h, radius);
+    c.stroke();
+  }
+  c.restore();
+}
+
+// ---- shared card shell (background, card surface, border, white shimmer sweep) ----
+function drawCardShell(c, W, H, th, phase, isStatic){
+  c.fillStyle = th.bg;
+  c.fillRect(0,0,W,H);
+
+  if(th.pattern === 'grid'){
+    c.strokeStyle = hexToRgba(th.ink, 0.07);
+    c.lineWidth = 1;
+    const grid = Math.round(W*0.032);
+    for(let x=0;x<=W;x+=grid){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,H); c.stroke(); }
+    for(let y=0;y<=H;y+=grid){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }
+  } else if(th.pattern === 'dots'){
+    c.fillStyle = hexToRgba(th.ink, 0.14);
+    const grid = Math.round(W*0.035);
+    for(let x=grid/2;x<=W;x+=grid){
+      for(let y=grid/2;y<=H;y+=grid){
+        c.beginPath(); c.arc(x,y,W*0.0018,0,Math.PI*2); c.fill();
+      }
+    }
+  }
+
+  const showSurface = th.showSurface !== false;
+  const mx = W * (showSurface ? 0.08 : 0.035), my = H * (showSurface ? 0.08 : 0.035);
+  const cardX = mx, cardY = my, cardW = W-mx*2, cardH = H-my*2;
+  const bw = borderPx(th.borderWeight, W);
+  const radius = th.corner === 'rounded' ? W*0.022 : 0;
+
+  if(showSurface){
+    if(th.shadow === 'hard'){
+      const off = Math.round(W*0.009);
+      c.fillStyle = th.border;
+      roundedPath(c, cardX+off, cardY+off, cardW, cardH, radius);
+      c.fill();
+    }
+
+    if(th.shadow === 'soft'){
+      c.save();
+      c.shadowColor = hexToRgba(th.ink, 0.22);
+      c.shadowBlur = W*0.02;
+      c.shadowOffsetX = W*0.004;
+      c.shadowOffsetY = W*0.006;
+    }
+    c.fillStyle = th.surface;
+    roundedPath(c, cardX, cardY, cardW, cardH, radius);
+    c.fill();
+    if(th.shadow === 'soft') c.restore();
+
+    c.lineWidth = bw;
+    c.strokeStyle = th.border;
+    roundedPath(c, cardX, cardY, cardW, cardH, radius);
+    c.stroke();
+  }
+
+  if(showSurface && !isStatic && th.shimmer !== 'off'){
+    const bold = th.shimmer === 'bold';
+    c.save();
+    roundedPath(c, cardX, cardY, cardW, cardH, radius);
+    c.clip();
+    const bandW = cardW * (bold ? 0.32 : 0.2);
+    const travel = cardW + cardH*0.6 + bandW*2;
+    const pos = -bandW + phase*travel;
+    c.save();
+    c.translate(cardX + pos, cardY - cardH*0.25);
+    c.rotate(-Math.PI/9);
+    const peakAlpha = bold ? 0.4 : 0.2;
+    const grad = c.createLinearGradient(0,0,bandW,0);
+    grad.addColorStop(0, hexToRgba('#ffffff', 0));
+    grad.addColorStop(0.5, hexToRgba('#ffffff', peakAlpha));
+    grad.addColorStop(1, hexToRgba('#ffffff', 0));
+    c.fillStyle = grad;
+    c.fillRect(0, -cardH*0.5, bandW, cardH*2);
+    c.restore();
+    c.restore();
+  }
+
+  const cx = cardX + cardW/2;
+  const padX = cardW*0.09;
+  return {cardX, cardY, cardW, cardH, cx, padX, maxWidth: cardW - padX*2, bw, radius};
+}
+
+function drawAvatar(c, x, y, r, img, th, phase, isStatic){
+  if(!img) return;
+  const pulse = isStatic ? 0.5 : (0.5 + 0.5*Math.sin(phase*Math.PI*2));
+  c.save();
+  c.beginPath();
+  c.arc(x, y, r + r*0.3*pulse, 0, Math.PI*2);
+  c.strokeStyle = hexToRgba(th.accent, 0.3 + 0.35*pulse);
+  c.lineWidth = Math.max(1.5, r*0.14);
+  c.stroke();
+  c.restore();
+
+  c.save();
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI*2);
+  c.closePath();
+  c.clip();
+  c.drawImage(img, x-r, y-r, r*2, r*2);
+  c.restore();
+
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI*2);
+  c.lineWidth = Math.max(1.5, r*0.08);
+  c.strokeStyle = th.border;
+  c.stroke();
+}
+
+function drawFooter(c, W, shell, th, F, state, cursorOn){
+  const footY = shell.cardY + shell.cardH*0.93;
+  if(state.avatarImg){
+    const avR = W*0.026;
+    drawAvatar(c, shell.cardX + shell.padX + avR, footY - avR*0.55, avR, state.avatarImg, th, state.phase, state.isStatic);
+  }
+  c.font = `700 ${Math.round(W*0.0135*th.labelSize)}px ${fontStack(th.labelFont)}`;
+  c.fillStyle = th.muted;
+  c.textAlign = 'center';
+  const footText = (state.footer||'') + (cursorOn ? ' _' : '  ');
+  c.fillText(footText, shell.cx, footY);
+  c.textAlign = 'left';
+}
+
+// ---------------- POST CARD ----------------
+function drawPostCard(c, W, H, state, phase, isStatic){
+  const th = state.theme;
+  const cursorOn = isStatic ? true : (phase < 0.5);
+  const shell = drawCardShell(c, W, H, th, phase, isStatic);
+  const {cardX, cardY, cardW, cardH, cx, padX, maxWidth, bw, radius} = shell;
+
+  const chipPad = W*0.012;
+  c.font = `700 ${Math.round(W*0.016*th.labelSize)}px ${fontStack(th.labelFont)}`;
+  const tagW = c.measureText(state.tag||'TAG').width + chipPad*2.4;
+  const chipH = W*0.034;
+  const chipX = cardX + padX, chipY = cardY + cardH*0.07;
+  c.fillStyle = hexToRgba(th.ink, 0.05);
+  roundedPath(c, chipX, chipY, tagW, chipH, radius*0.4);
+  c.fill();
+  c.strokeStyle = th.border; c.lineWidth = Math.max(1.2, bw*0.6);
+  roundedPath(c, chipX, chipY, tagW, chipH, radius*0.4);
+  c.stroke();
+  c.fillStyle = th.accent;
+  c.textBaseline = 'middle';
+  c.fillText((state.tag||'TAG').toUpperCase(), chipX+chipPad*1.2, chipY+chipH/2+1);
+
+  let y = cardY + cardH*0.19;
+  drawTracked(c, (state.eyebrow||'').toUpperCase(), cx, y,
+    {font:`700 ${Math.round(W*0.0165*th.labelSize)}px ${fontStack(th.labelFont)}`, color:th.accent, spacing:W*0.0028});
+
+  y = cardY + cardH*0.30;
+  const headFont = `800 ${Math.round(W*0.052*th.headSize)}px ${fontStack(th.headFont)}`;
+  const lineHeight = W*0.062*th.headSize;
+  y = drawWrapped(c, state.headline||'', headFont, headFont, th.accent, th.ink, cx, y, maxWidth, lineHeight);
+
+  if(state.key === 'milestone' && state.statNum){
+    y += H*0.01;
+    c.font = `800 ${Math.round(W*0.075*th.headSize)}px ${fontStack(th.headFont)}`;
+    c.fillStyle = th.accent; c.textAlign='center'; c.textBaseline='alphabetic';
+    c.fillText(state.statNum, cx, y + W*0.05);
+    c.font = `700 ${Math.round(W*0.014*th.labelSize)}px ${fontStack(th.labelFont)}`;
+    c.fillStyle = th.muted;
+    c.fillText((state.statLabel||'').toUpperCase(), cx, y + W*0.075);
+    c.textAlign='left';
+    y += W*0.095;
+  }
+
+  y += H*0.045;
+  const bodyFont = `400 ${Math.round(W*0.0205*th.bodySize)}px ${fontStack(th.bodyFont)}`;
+  drawWrapped(c, state.body||'', bodyFont, bodyFont, th.muted, th.muted, cx, y, maxWidth*0.86, W*0.0295*th.bodySize);
+
+  drawFooter(c, W, shell, th, null, {...state, phase, isStatic}, cursorOn);
+}
+
+// ---------------- QUOTE MAKER ----------------
+function drawQuoteCard(c, W, H, state, phase, isStatic){
+  const th = state.theme;
+  const cursorOn = isStatic ? true : (phase < 0.5);
+  const shell = drawCardShell(c, W, H, th, phase, isStatic);
+  const {cardY, cardH, cx, maxWidth} = shell;
+
+  c.font = `800 ${Math.round(W*0.12)}px Georgia, serif`;
+  c.fillStyle = hexToRgba(th.accent, 0.35);
+  c.textAlign = 'center';
+  c.fillText('“', cx, cardY + cardH*0.28);
+  c.textAlign = 'left';
+
+  const quoteFont = `700 ${Math.round(W*0.042*th.headSize)}px ${fontStack(th.headFont)}`;
+  const lineHeight = W*0.058*th.headSize;
+  let y = cardY + cardH*0.42;
+  y = drawWrapped(c, state.quoteText||'', quoteFont, quoteFont, th.accent, th.ink, cx, y, maxWidth*0.92, lineHeight);
+
+  if(state.quoteAttribution){
+    y += H*0.03;
+    const attrFont = `600 ${Math.round(W*0.0185*th.bodySize)}px ${fontStack(th.bodyFont)}`;
+    c.font = attrFont;
+    c.fillStyle = th.muted;
+    c.textAlign = 'center';
+    wrapPlain(c, state.quoteAttribution, attrFont, maxWidth*0.8).forEach(line=>{
+      c.fillText(line, cx, y);
+      y += W*0.026;
+    });
+    c.textAlign = 'left';
+  }
+
+  drawFooter(c, W, shell, th, null, {...state, phase, isStatic}, cursorOn);
+}
+
+// ---------------- MEME MAKER ----------------
+function drawMemeImageBox(c, x, y, w, h, img, corner, borderWeight, th, phase, isStatic, shimmerOn){
+  const isCircle = corner === 'circle';
+  const radius = corner === 'rounded' ? Math.min(w,h)*0.08 : 0;
+  c.save();
+  if(isCircle){
+    c.beginPath(); c.arc(x+w/2, y+h/2, Math.min(w,h)/2, 0, Math.PI*2); c.closePath(); c.clip();
+  } else {
+    roundedPath(c, x, y, w, h, radius); c.clip();
+  }
+  if(img){
+    c.drawImage(img, x, y, w, h);
+  } else {
+    c.fillStyle = hexToRgba(th.ink, 0.06);
+    c.fillRect(x,y,w,h);
+  }
+  c.restore();
+
+  const bw = borderPx(borderWeight, Math.max(w,h));
+  if(bw > 0){
+    c.save();
+    c.lineWidth = bw;
+    c.strokeStyle = th.border;
+    if(isCircle){ c.beginPath(); c.arc(x+w/2, y+h/2, Math.min(w,h)/2, 0, Math.PI*2); c.stroke(); }
+    else { roundedPath(c, x, y, w, h, radius); c.stroke(); }
+    c.restore();
+  } else if(!img){
+    c.save();
+    c.setLineDash([6,6]);
+    c.lineWidth = 2;
+    c.strokeStyle = hexToRgba(th.ink, 0.3);
+    if(isCircle){ c.beginPath(); c.arc(x+w/2, y+h/2, Math.min(w,h)/2, 0, Math.PI*2); c.stroke(); }
+    else { roundedPath(c, x, y, w, h, radius); c.stroke(); }
+    c.restore();
+  }
+
+  if(!isStatic && shimmerOn){
+    drawColorfulShimmer(c, x+w/2, y+h/2, w, h, radius, Math.max(4, Math.min(w,h)*0.02), phase, isCircle);
+  }
+}
+
+function drawMemeCard(c, W, H, state, phase, isStatic){
+  const th = state.theme;
+  const cursorOn = isStatic ? true : (phase < 0.5);
+  const shell = drawCardShell(c, W, H, th, phase, isStatic);
+  const {cardX, cardY, cardW, cardH, cx, padX, maxWidth} = shell;
+
+  const drawCaption = (text, topY, baseSize)=>{
+    if(!text) return topY;
+    const size = Math.round(baseSize * (state.memeCaptionSize || 1));
+    let y = topY;
+    if(state.memeClassicStyle){
+      const font = `900 ${size}px 'Arial Black', Impact, sans-serif`;
+      c.font = font;
+      c.lineWidth = size*0.09;
+      c.strokeStyle = '#000000';
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'center';
+      wrapPlain(c, text.toUpperCase(), font, maxWidth).forEach(line=>{
+        c.strokeText(line, cx, y);
+        c.fillText(line, cx, y);
+        y += size*1.08;
+      });
+    } else {
+      const font = `800 ${size}px ${fontStack(state.memeCaptionFont)}`;
+      c.font = font;
+      c.fillStyle = state.memeCaptionColor || th.ink;
+      c.textAlign = 'center';
+      wrapPlain(c, text, font, maxWidth).forEach(line=>{
+        c.fillText(line, cx, y);
+        y += size*1.15;
+      });
+    }
+    c.textAlign = 'left';
+    return y;
+  };
+
+  let y = cardY + cardH*0.14;
+  y = drawCaption(state.memeTop, y, Math.round(W*0.048));
+
+  const imgTop = y + H*0.02;
+  const imgBottom = cardY + cardH*0.84;
+  const availH = Math.max(H*0.2, imgBottom - imgTop);
+  const areaCenterX = cx;
+  const areaCenterY = imgTop + availH/2;
+
+  const images = (state.memeImages && state.memeImages.length) ? state.memeImages : [{img:null, scale:0.8, x:0, y:0}];
+  images.forEach(entry=>{
+    const scale = entry.scale || 0.8;
+    const boxW = maxWidth * scale;
+    const boxH = availH * scale;
+    let iw = boxW, ih = boxH;
+    if(entry.img){
+      const fit = Math.min(boxW/entry.img.width, boxH/entry.img.height);
+      iw = entry.img.width * fit;
+      ih = entry.img.height * fit;
+    }
+    const offX = (entry.x || 0)/100 * maxWidth * 0.5;
+    const offY = (entry.y || 0)/100 * availH * 0.5;
+    const px = areaCenterX + offX - iw/2;
+    const py = areaCenterY + offY - ih/2;
+    drawMemeImageBox(c, px, py, iw, ih, entry.img, state.memeCorner, state.memeBorderWeight, th, phase, isStatic, state.memeShimmer);
+  });
+
+  drawCaption(state.memeBottom, cardY + cardH*0.93, Math.round(W*0.04));
+
+  if(state.footer){
+    drawFooter(c, W, shell, th, null, {...state, phase, isStatic}, cursorOn);
+  }
+}
+
+// ---------------- COLLAB MAKER ----------------
+function drawCollabCard(c, W, H, state, phase, isStatic){
+  const th = state.theme;
+  const cursorOn = isStatic ? true : (phase < 0.5);
+  const shell = drawCardShell(c, W, H, th, phase, isStatic);
+  const {cardX, cardY, cardW, cardH, cx, padX, maxWidth} = shell;
+
+  let contentTop = cardY + cardH*0.14;
+  if(state.collabHeadline){
+    const font = `800 ${Math.round(W*0.036*th.headSize)}px ${fontStack(th.headFont)}`;
+    c.font = font; c.fillStyle = th.ink; c.textAlign='center';
+    wrapPlain(c, state.collabHeadline, font, maxWidth).forEach(line=>{
+      c.fillText(line, cx, contentTop);
+      contentTop += W*0.045;
+    });
+    c.textAlign = 'left';
+    contentTop += H*0.02;
+  }
+
+  const names = state.collabNames || [];
+  const images = state.collabImages || [];
+  const n = Math.max(1, images.length);
+  const shape = state.collabShape;
+  const isCircle = shape === 'circle';
+  const radius = shape === 'rounded' ? W*0.03 : 0;
+  const namePos = state.collabNamePos;
+
+  const nameSpace = H*0.06;
+  const availH = (cardY + cardH*0.85) - contentTop - nameSpace;
+  let avSize = Math.min(availH, (maxWidth*0.92) / (n*0.72 + (n-1)*0.28 || 1));
+  avSize = Math.max(W*0.09, Math.min(avSize, H*0.32));
+
+  const spacingPct = (typeof state.collabSpacing === 'number') ? state.collabSpacing : 50;
+  const step = avSize * (0.2 + (spacingPct/100) * 1.1);
+
+  let centers = [];
+  const totalW = avSize + (n-1)*step;
+  let startX = cx - totalW/2 + avSize/2;
+  for(let i=0;i<n;i++) centers.push(startX + i*step);
+
+  const cyPos = contentTop + avSize/2 + (namePos === 'above' ? nameSpace : 0);
+
+  for(let i=0;i<n;i++){
+    const img = images[i];
+    const name = names[i] || '';
+    const zoom = (state.collabScale && state.collabScale[i]) || 1;
+    const panX = (state.collabPanX && state.collabPanX[i]) || 0;
+    const panY = (state.collabPanY && state.collabPanY[i]) || 0;
+    const x = centers[i], y = cyPos;
+    const useAlpha = state.collabLayout === 'venn';
+    c.save();
+    if(useAlpha){ c.globalAlpha = 0.9; c.globalCompositeOperation = 'multiply'; }
+
+    if(isCircle){
+      c.save(); c.beginPath(); c.arc(x,y,avSize/2,0,Math.PI*2); c.closePath(); c.clip();
+    } else {
+      c.save(); roundedPath(c, x-avSize/2, y-avSize/2, avSize, avSize, radius); c.clip();
+    }
+    if(img){
+      const baseScale = Math.max(avSize/img.width, avSize/img.height) * zoom;
+      const iw = img.width*baseScale, ih = img.height*baseScale;
+      const px = x - iw/2 + (panX/100)*avSize*0.5;
+      const py = y - ih/2 + (panY/100)*avSize*0.5;
+      c.drawImage(img, px, py, iw, ih);
+    } else {
+      c.fillStyle = hexToRgba(th.ink, 0.08);
+      c.fillRect(x-avSize/2, y-avSize/2, avSize, avSize);
+      c.fillStyle = th.muted;
+      c.font = `800 ${Math.round(avSize*0.35)}px ${fontStack(th.headFont)}`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText((name||'?').charAt(0).toUpperCase(), x, y);
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    }
+    c.restore();
+    c.restore();
+
+    c.save();
+    c.lineWidth = Math.max(2, avSize*0.045);
+    c.strokeStyle = th.surface;
+    if(isCircle){ c.beginPath(); c.arc(x,y,avSize/2,0,Math.PI*2); c.stroke(); }
+    else { roundedPath(c, x-avSize/2, y-avSize/2, avSize, avSize, radius); c.stroke(); }
+    c.lineWidth = Math.max(1.5, avSize*0.02);
+    c.strokeStyle = th.border;
+    if(isCircle){ c.beginPath(); c.arc(x,y,avSize/2,0,Math.PI*2); c.stroke(); }
+    else { roundedPath(c, x-avSize/2, y-avSize/2, avSize, avSize, radius); c.stroke(); }
+    c.restore();
+
+    if(!isStatic){
+      const pOffset = (phase + i*0.15) % 1;
+      drawColorfulShimmer(c, x, y, avSize, avSize, radius, Math.max(3, avSize*0.035), pOffset, isCircle);
+    }
+
+    if(name){
+      const labelFont = `700 ${Math.round(W*0.016*th.labelSize)}px ${fontStack(th.labelFont)}`;
+      c.font = labelFont; c.fillStyle = th.ink; c.textAlign = 'center';
+      const ny = namePos === 'above' ? (y - avSize/2 - W*0.014) : (y + avSize/2 + W*0.028);
+      c.fillText(name, x, ny);
+      c.textAlign = 'left';
+    }
+  }
+
+  drawFooter(c, W, shell, th, null, {...state, phase, isStatic}, cursorOn);
+}
+
+function drawFrame(c, W, H, state, phase, opts){
+  opts = opts || {};
+  const isStatic = !!opts.static;
+  if(state.mode === 'quote') return drawQuoteCard(c, W, H, state, phase, isStatic);
+  if(state.mode === 'meme') return drawMemeCard(c, W, H, state, phase, isStatic);
+  if(state.mode === 'collab') return drawCollabCard(c, W, H, state, phase, isStatic);
+  return drawPostCard(c, W, H, state, phase, isStatic);
+}
+
+function dims(ratio){
+  if(ratio === 'square') return {w:1080,h:1080};
+  if(ratio === 'portrait') return {w:1080,h:1350};
+  return {w:1200,h:675};
+}
+
+// ---------------- state wiring ----------------
+let avatarImg = null;
+let memeImages = [{img:null, scale:0.8, x:0, y:0}];
+let collabImages = [];
+let collabNames = [];
+let collabScale = [];
+let collabPanX = [];
+let collabPanY = [];
+
+function migrateTheme(t){
+  if(t.fonts && !t.headFont){
+    if(t.fonts === 'mono-sans'){ t.headFont='system'; t.bodyFont='system'; t.labelFont='courier'; }
+    else if(t.fonts === 'all-sans'){ t.headFont='system'; t.bodyFont='system'; t.labelFont='system'; }
+    else if(t.fonts === 'serif-sans'){ t.headFont='georgia'; t.bodyFont='system'; t.labelFont='system'; }
+  }
+  t.headFont = t.headFont || 'system';
+  t.bodyFont = t.bodyFont || 'system';
+  t.labelFont = t.labelFont || 'courier';
+  t.headSize = t.headSize || 1;
+  t.bodySize = t.bodySize || 1;
+  t.labelSize = t.labelSize || 1;
+  t.shimmer = t.shimmer || 'subtle';
+  t.showSurface = t.showSurface !== false;
+  return t;
+}
+
+function loadContentPreset(key){
+  const p = CONTENT_PRESETS[key];
+  $('tag').value = p.tag;
+  $('eyebrow').value = p.eyebrow;
+  $('headline').value = p.headline;
+  $('body').value = p.body;
+  $('statRow').style.display = key === 'milestone' ? 'block' : 'none';
+  if(key === 'milestone'){
+    $('statNum').value = p.stat;
+    $('statLabel').value = p.statLabel;
+  }
+}
+
+function applyTheme(t){
+  t = migrateTheme(Object.assign({}, t));
+  $('bgColor').value = t.bg;
+  $('surfaceColor').value = t.surface;
+  $('inkColor').value = t.ink;
+  $('mutedColor').value = t.muted;
+  $('accent').value = t.accent;
+  $('borderColor').value = t.border;
+  $('borderWeight').value = t.borderWeight;
+  $('cornerStyle').value = t.corner;
+  $('shadowStyle').value = t.shadow;
+  $('bgPattern').value = t.pattern;
+  $('shimmerIntensity').value = t.shimmer;
+  $('showSurface').checked = t.showSurface;
+  $('headFont').value = t.headFont;
+  $('bodyFont').value = t.bodyFont;
+  $('labelFont').value = t.labelFont;
+  $('headSize').value = t.headSize;
+  $('bodySize').value = t.bodySize;
+  $('labelSize').value = t.labelSize;
+  ['bgColor','surfaceColor','inkColor','mutedColor','accent','borderColor'].forEach(id=>{
+    $(id+'Hex').value = $(id).value.toUpperCase();
+    $(id+'Hex').classList.remove('invalid');
+  });
+}
+
+function currentTheme(){
+  return {
+    bg: $('bgColor').value, surface: $('surfaceColor').value,
+    ink: $('inkColor').value, muted: $('mutedColor').value,
+    accent: $('accent').value, border: $('borderColor').value,
+    borderWeight: $('borderWeight').value, corner: $('cornerStyle').value,
+    shadow: $('shadowStyle').value, pattern: $('bgPattern').value,
+    shimmer: $('shimmerIntensity').value, showSurface: $('showSurface').checked,
+    headFont: $('headFont').value, bodyFont: $('bodyFont').value, labelFont: $('labelFont').value,
+    headSize: parseFloat($('headSize').value), bodySize: parseFloat($('bodySize').value), labelSize: parseFloat($('labelSize').value)
+  };
+}
+
+function currentState(){
+  return {
+    mode: $('mode').value,
+    key: $('preset').value,
+    tag: $('tag').value, eyebrow: $('eyebrow').value, headline: $('headline').value,
+    body: $('body').value, footer: $('footer').value,
+    statNum: $('statNum').value, statLabel: $('statLabel').value,
+    ratio: $('ratio').value,
+    theme: currentTheme(),
+    avatarImg: avatarImg,
+    quoteText: $('quoteText').value, quoteAttribution: $('quoteAttribution').value,
+    memeImages: memeImages, memeTop: $('memeTop').value, memeBottom: $('memeBottom').value,
+    memeCorner: $('memeCorner').value, memeBorderWeight: $('memeBorderWeight').value,
+    memeShimmer: $('memeShimmer').checked, memeClassicStyle: $('memeClassicStyle').checked,
+    memeCaptionFont: $('memeCaptionFont').value, memeCaptionColor: $('memeCaptionColor').value,
+    memeCaptionSize: parseFloat($('memeCaptionSize').value),
+    collabHeadline: $('collabHeadline').value, collabShape: $('collabShape').value,
+    collabLayout: $('collabLayout').value, collabNamePos: $('collabNamePos').value,
+    collabSpacing: parseFloat($('collabSpacing').value),
+    collabImages: collabImages, collabNames: collabNames,
+    collabScale: collabScale, collabPanX: collabPanX, collabPanY: collabPanY
+  };
+}
+
+function setMode(mode){
+  document.querySelectorAll('[data-mode]').forEach(el=>{
+    const modes = el.dataset.mode.split(' ');
+    el.style.display = modes.includes(mode) ? '' : 'none';
+  });
+}
+
+// ---------------- animation loop ----------------
+let previewPhase = 0;
+function tick(ts){
+  previewPhase = (ts % 1400) / 1400;
+  const state = currentState();
+  const {w,h} = dims(state.ratio);
+  if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+  drawFrame(ctx, w, h, state, previewPhase, {static:false});
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function renderStatic(phase){
+  const state = currentState();
+  const {w,h} = dims(state.ratio);
+  canvas.width = w; canvas.height = h;
+  drawFrame(ctx, w, h, state, phase, {static:true});
+  return {state, w, h};
+}
+
+// ---------------- event wiring ----------------
+$('mode').addEventListener('change', e => setMode(e.target.value));
+
+$('themePreset').addEventListener('change', e=>{
+  const key = e.target.value;
+  if(key !== 'custom') applyTheme(THEMES[key]);
+});
+
+$('preset').addEventListener('change', e => loadContentPreset(e.target.value));
+['tag','eyebrow','headline','body','footer','statNum','statLabel','ratio',
+ 'quoteText','quoteAttribution','memeTop','memeBottom','memeCorner','memeBorderWeight','memeShimmer',
+ 'memeClassicStyle','memeCaptionFont','memeCaptionSize',
+ 'collabHeadline','collabShape','collabLayout','collabNamePos'].forEach(id=>{
+  const el = $(id);
+  if(el) el.addEventListener('input', ()=>{});
+});
+
+$('memeCaptionSize').addEventListener('input', ()=>{
+  $('memeCapSizeLabel').textContent = parseFloat($('memeCaptionSize').value).toFixed(2) + '×';
+});
+$('collabSpacing').addEventListener('input', ()=>{
+  $('collabSpacingLabel').textContent = $('collabSpacing').value + '%';
+});
+
+['bgColor','surfaceColor','inkColor','mutedColor','accent','borderColor','borderWeight','cornerStyle',
+ 'shadowStyle','bgPattern','shimmerIntensity','showSurface','headFont','bodyFont','labelFont','headSize','bodySize','labelSize'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{ $('themePreset').value = 'custom'; });
+});
+
+function wireColorHex(id){
+  const colorEl = $(id), hexEl = $(id+'Hex');
+  colorEl.addEventListener('input', ()=>{
+    hexEl.value = colorEl.value.toUpperCase();
+    hexEl.classList.remove('invalid');
+  });
+  hexEl.addEventListener('input', ()=>{
+    let v = hexEl.value.trim();
+    if(v && !v.startsWith('#')) v = '#'+v;
+    if(/^#[0-9A-Fa-f]{6}$/.test(v)){
+      hexEl.classList.remove('invalid');
+      colorEl.value = v;
+      colorEl.dispatchEvent(new Event('input'));
+    } else {
+      hexEl.classList.add('invalid');
+    }
+  });
+  hexEl.addEventListener('blur', ()=>{
+    hexEl.value = colorEl.value.toUpperCase();
+    hexEl.classList.remove('invalid');
+  });
+}
+['bgColor','surfaceColor','inkColor','mutedColor','accent','borderColor','memeCaptionColor'].forEach(wireColorHex);
+
+$('btnCopyTheme').addEventListener('click', ()=>{
+  const json = JSON.stringify(currentTheme(), null, 2);
+  $('themeJson').value = json;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(json).then(()=>{ $('status').textContent = 'theme JSON copied to clipboard'; })
+      .catch(()=>{ $('status').textContent = 'theme JSON shown below — copy manually'; });
+  } else {
+    $('status').textContent = 'theme JSON shown below — copy manually';
+  }
+});
+
+$('btnApplyTheme').addEventListener('click', ()=>{
+  try{
+    const t = JSON.parse($('themeJson').value);
+    applyTheme(t);
+    $('themePreset').value = 'custom';
+    $('status').textContent = 'theme applied';
+  }catch(err){
+    $('status').textContent = 'could not parse theme JSON';
+  }
+});
+
+// avatar (postcard/quote/meme)
+$('avatarFile').addEventListener('change', (e)=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      avatarImg = img;
+      $('avatarPreview').style.backgroundImage = `url(${reader.result})`;
+      $('avatarPreview').textContent = '';
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+$('btnRemoveAvatar').addEventListener('click', ()=>{
+  avatarImg = null;
+  $('avatarFile').value = '';
+  $('avatarPreview').style.backgroundImage = 'none';
+  $('avatarPreview').textContent = 'none';
+});
+
+// meme images — multiple, each with its own size/position sliders
+function buildMemeImageRows(){
+  const container = $('memeImages');
+  container.innerHTML = '';
+  memeImages.forEach((entry, i)=>{
+    const row = document.createElement('div');
+    row.className = 'mediaCard';
+    row.innerHTML = `
+      <div class="cardTop">
+        <div class="personThumb" id="memeThumb${i}">${entry.img ? '' : (i+1)}</div>
+        <input type="file" accept="image/*" class="memeImgFile" data-idx="${i}">
+      </div>
+      <label>Size</label>
+      <div class="sizeRow"><span id="memeSizeLabel${i}">${entry.scale.toFixed(2)}×</span><input type="range" class="memeImgScale" data-idx="${i}" min="0.2" max="1.3" step="0.02" value="${entry.scale}"></div>
+      <label>Position X</label>
+      <div class="sizeRow"><span id="memePosXLabel${i}">${entry.x}%</span><input type="range" class="memeImgX" data-idx="${i}" min="-50" max="50" step="1" value="${entry.x}"></div>
+      <label>Position Y</label>
+      <div class="sizeRow"><span id="memePosYLabel${i}">${entry.y}%</span><input type="range" class="memeImgY" data-idx="${i}" min="-50" max="50" step="1" value="${entry.y}"></div>
+      ${memeImages.length > 1 ? `<button type="button" class="secondary small removeBtn memeImgRemove" data-idx="${i}">Remove image</button>` : ''}
+    `;
+    container.appendChild(row);
+    if(entry.img) $('memeThumb'+i).style.backgroundImage = `url(${entry.img.src})`;
+  });
+
+  container.querySelectorAll('.memeImgFile').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const idx = +e.target.dataset.idx;
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const img = new Image();
+        img.onload = ()=>{
+          memeImages[idx].img = img;
+          const thumb = document.getElementById('memeThumb'+idx);
+          if(thumb){ thumb.style.backgroundImage = `url(${reader.result})`; thumb.textContent=''; }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+  container.querySelectorAll('.memeImgScale').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = +e.target.dataset.idx;
+      memeImages[idx].scale = parseFloat(e.target.value);
+      $('memeSizeLabel'+idx).textContent = memeImages[idx].scale.toFixed(2) + '×';
+    });
+  });
+  container.querySelectorAll('.memeImgX').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = +e.target.dataset.idx;
+      memeImages[idx].x = parseFloat(e.target.value);
+      $('memePosXLabel'+idx).textContent = memeImages[idx].x + '%';
+    });
+  });
+  container.querySelectorAll('.memeImgY').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = +e.target.dataset.idx;
+      memeImages[idx].y = parseFloat(e.target.value);
+      $('memePosYLabel'+idx).textContent = memeImages[idx].y + '%';
+    });
+  });
+  container.querySelectorAll('.memeImgRemove').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const idx = +e.target.dataset.idx;
+      memeImages.splice(idx, 1);
+      buildMemeImageRows();
+    });
+  });
+}
+$('btnAddMemeImage').addEventListener('click', ()=>{
+  if(memeImages.length >= 6){ $('status').textContent = 'up to 6 images'; return; }
+  memeImages.push({img:null, scale:0.6, x:0, y:0});
+  buildMemeImageRows();
+});
+buildMemeImageRows();
+
+// collab dynamic person rows
+function buildPersonRows(count){
+  count = Math.max(1, Math.min(8, Math.round(count) || 1));
+  $('collabCount').value = count;
+  while(collabImages.length < count){
+    collabImages.push(null); collabNames.push('');
+    collabScale.push(1); collabPanX.push(0); collabPanY.push(0);
+  }
+  collabImages.length = count; collabNames.length = count;
+  collabScale.length = count; collabPanX.length = count; collabPanY.length = count;
+  for(let i=0;i<count;i++){
+    if(!collabScale[i]) collabScale[i] = 1;
+  }
+
+  const container = $('collabPersons');
+  container.innerHTML = '';
+  for(let i=0;i<count;i++){
+    const row = document.createElement('div');
+    row.className = 'mediaCard';
+    row.innerHTML = `
+      <div class="cardTop">
+        <div class="personThumb" id="personThumb${i}">${collabImages[i] ? '' : (i+1)}</div>
+        <input type="file" accept="image/*" class="personFile" data-idx="${i}">
+        <input type="text" class="personName" data-idx="${i}" placeholder="Name ${i+1}" value="${(collabNames[i]||'').replace(/"/g,'&quot;')}">
+      </div>
+      <label>Photo zoom</label>
+      <div class="sizeRow"><span id="personZoomLabel${i}">${collabScale[i].toFixed(2)}×</span><input type="range" class="personZoom" data-idx="${i}" min="1" max="2.5" step="0.05" value="${collabScale[i]}"></div>
+      <label>Photo pan X</label>
+      <div class="sizeRow"><span id="personPanXLabel${i}">${collabPanX[i]}%</span><input type="range" class="personPanX" data-idx="${i}" min="-50" max="50" step="1" value="${collabPanX[i]}"></div>
+      <label>Photo pan Y</label>
+      <div class="sizeRow"><span id="personPanYLabel${i}">${collabPanY[i]}%</span><input type="range" class="personPanY" data-idx="${i}" min="-50" max="50" step="1" value="${collabPanY[i]}"></div>
+    `;
+    container.appendChild(row);
+    if(collabImages[i]){
+      $('personThumb'+i).style.backgroundImage = `url(${collabImages[i].src})`;
+    }
+  }
+  container.querySelectorAll('.personFile').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const idx = +e.target.dataset.idx;
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const img = new Image();
+        img.onload = ()=>{
+          collabImages[idx] = img;
+          const thumb = document.getElementById('personThumb'+idx);
+          if(thumb){ thumb.style.backgroundImage = `url(${reader.result})`; thumb.textContent=''; }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+  container.querySelectorAll('.personName').forEach(inp=>{
+    inp.addEventListener('input', e=>{ collabNames[+e.target.dataset.idx] = e.target.value; });
+  });
+  container.querySelectorAll('.personZoom').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = +e.target.dataset.idx;
+      collabScale[idx] = parseFloat(e.target.value);
+      $('personZoomLabel'+idx).textContent = collabScale[idx].toFixed(2) + '×';
+    });
+  });
+  container.querySelectorAll('.personPanX').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = +e.target.dataset.idx;
+      collabPanX[idx] = parseFloat(e.target.value);
+      $('personPanXLabel'+idx).textContent = collabPanX[idx] + '%';
+    });
+  });
+  container.querySelectorAll('.personPanY').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = +e.target.dataset.idx;
+      collabPanY[idx] = parseFloat(e.target.value);
+      $('personPanYLabel'+idx).textContent = collabPanY[idx] + '%';
+    });
+  });
+}
+$('collabCount').addEventListener('input', ()=> buildPersonRows($('collabCount').value));
+
+// ---------------- iOS + downloads ----------------
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function download(dataUrl, filename){
+  if(isIOS){
+    const win = window.open(dataUrl, '_blank');
+    $('status').textContent = win
+      ? 'opened in a new tab — long-press the image and choose "Save to Photos"'
+      : 'pop-up blocked — allow pop-ups for this site, then try again';
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = dataUrl; a.download = filename; a.click();
+}
+
+$('btnPng').addEventListener('click', ()=>{ renderStatic(0.5); download(canvas.toDataURL('image/png'), 'post.png'); });
+$('btnJpg').addEventListener('click', ()=>{ renderStatic(0.5); download(canvas.toDataURL('image/jpeg', 0.92), 'post.jpg'); });
+
+$('btnGif').addEventListener('click', async ()=>{
+  const status = $('status');
+  const btn = $('btnGif');
+  btn.disabled = true;
+  status.textContent = 'rendering frames...';
+  try{
+    const state = currentState();
+    const {w,h} = dims(state.ratio);
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const offCtx = off.getContext('2d');
+
+    const workerBlobUrl = URL.createObjectURL(new Blob([GIF_WORKER_SRC], {type:'application/javascript'}));
+    const gif = new GIF({ workers: 2, quality: 8, width: w, height: h, workerScript: workerBlobUrl });
+
+    const frameCount = 12;
+    for(let i=0;i<frameCount;i++){
+      const phase = i/frameCount;
+      drawFrame(offCtx, w, h, state, phase, {static:false});
+      gif.addFrame(offCtx, {copy:true, delay: 90});
+    }
+
+    gif.on('finished', function(blob){
+      const url = URL.createObjectURL(blob);
+      download(url, 'post.gif');
+      status.textContent = 'done — gif downloaded';
+      btn.disabled = false;
+    });
+    gif.on('progress', p => { status.textContent = 'encoding... ' + Math.round(p*100) + '%'; });
+    gif.render();
+  }catch(err){
+    status.textContent = 'error: ' + err.message;
+    btn.disabled = false;
+  }
+});
+
+if(isIOS) $('iosHint').style.display = 'block';
+
+// ---------------- init ----------------
+$('themePreset').value = 'neoBrutalist';
+applyTheme(THEMES.neoBrutalist);
+$('preset').value = 'announcement';
+loadContentPreset('announcement');
+setMode('postcard');
+buildPersonRows(2);
+
+</script>
+</body>
+</html>
